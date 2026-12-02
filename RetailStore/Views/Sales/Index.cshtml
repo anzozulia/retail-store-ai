@@ -1,0 +1,36 @@
+@model IEnumerable<Sale>
+
+<h1>Sales</h1>
+
+<div class="d-flex justify-content-between my-3">
+    <span class="text-muted align-self-center">Last 50 sales</span>
+    <a asp-action="Create" class="btn btn-primary">New sale</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Product</th>
+            <th>Customer</th>
+            <th>Quantity</th>
+            <th>Price, UAH</th>
+            <th>Total, UAH</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.SaleId</td>
+                <td>@item.SaleDate.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@item.Product?.Name</td>
+                <td>@item.Customer?.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Price.ToString("N2")</td>
+                <td>@((item.Quantity * item.Price).ToString("N2"))</td>
+            </tr>
+        }
+    </tbody>
+</table>

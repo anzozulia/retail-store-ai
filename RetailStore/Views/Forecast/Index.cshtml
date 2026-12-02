@@ -1,0 +1,52 @@
+@model IEnumerable<Forecast>
+
+<h1>Demand forecast</h1>
+
+<p>
+    The forecast is the average weekly sales of each product over the last 4 weeks.
+    Recommended order = forecast for the next week + min stock - current stock.
+</p>
+
+<div class="d-flex justify-content-between my-3">
+    <span class="text-muted align-self-center">
+        Calculated at: @(Model.Any() ? Model.First().CalculatedAt.ToString("dd.MM.yyyy HH:mm") : "-")
+    </span>
+    <form asp-action="Recalculate">
+        <button type="submit" class="btn btn-primary">Recalculate</button>
+    </form>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Stock</th>
+            <th>Min stock</th>
+            <th>Avg weekly sales</th>
+            <th>Recommended order</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@item.Product.StockQuantity</td>
+                <td>@item.Product.MinStock</td>
+                <td>@item.AvgWeeklySales</td>
+                <td>@item.RecommendedOrder</td>
+                <td>
+                    @if (item.RecommendedOrder > 0)
+                    {
+                        <form asp-action="Restock">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="quantity" value="@item.RecommendedOrder" />
+                            <button type="submit" class="btn btn-sm btn-success">Receive @item.RecommendedOrder</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

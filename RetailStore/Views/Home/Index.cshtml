@@ -1,0 +1,68 @@
+<h1>Dashboard</h1>
+
+<div class="row my-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Products</h6>
+                <p class="card-text fs-3">@ViewBag.ProductCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Low stock</h6>
+                <p class="card-text fs-3 text-danger">@ViewBag.LowStockCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Sales, last 30 days</h6>
+                <p class="card-text fs-3">@ViewBag.SalesCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Revenue, last 30 days</h6>
+                <p class="card-text fs-3">@ViewBag.Revenue.ToString("N2") UAH</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <h5>Revenue by day</h5>
+        <canvas id="revenueChart"></canvas>
+    </div>
+    <div class="col-md-4">
+        <h5>Top 5 products</h5>
+        <canvas id="topChart"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: {
+                labels: @Json.Serialize(ViewBag.DayLabels),
+                datasets: [{ label: 'Revenue, UAH', data: @Json.Serialize(ViewBag.DayRevenue) }]
+            }
+        });
+
+        new Chart(document.getElementById('topChart'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(ViewBag.TopNames),
+                datasets: [{ label: 'Units sold', data: @Json.Serialize(ViewBag.TopQuantities) }]
+            }
+        });
+    </script>
+}

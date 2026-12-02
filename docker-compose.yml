@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+      TZ: Europe/Kyiv
+    volumes:
+      - db-data:/var/opt/mssql
+      - ./database:/database
+    restart: always
+
+  app:
+    build: .
+    environment:
+      ConnectionStrings__RetailStore: "Server=db;Database=RetailStore;User Id=retail_app;Password=${APP_PASSWORD};TrustServerCertificate=True"
+      TZ: Europe/Kyiv
+    depends_on:
+      - db
+    restart: always
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    restart: always
+
+volumes:
+  db-data:
+  caddy-data:
